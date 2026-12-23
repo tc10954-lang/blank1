@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NIGHTFALL RUN — TC Industries Flight Trials</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="grain"></div>
+<div id="scan"></div>
+
+<!-- ══════════ LOADING / FATAL ══════════ -->
+<div id="load">
+  <div class="loadinner">
+    <div class="mark">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34L24 6l18 28H30l-6-9-6 9z"/><path d="M4 40h40"/></svg>
+    </div>
+    <div class="loadname">TC INDUSTRIES</div>
+    <div class="loadsub">NIGHTFALL RUN · FLIGHT TRIALS</div>
+    <div class="loadtrack"><i id="loadbar"></i></div>
+    <div class="loadmsg" id="loadmsg">Spooling render pipeline…</div>
+  </div>
+</div>
+<div id="fatal" hidden>
+  <div class="fatalcard">
+    <div class="kicker">SYSTEM HALT</div>
+    <h2>Renderer unavailable</h2>
+    <p id="fatalmsg">This trial needs WebGL and the Three.js runtime. Enable hardware acceleration or reconnect, then reload.</p>
+    <button class="play" onclick="location.reload()">RELOAD</button>
+  </div>
+</div>
+
+<!-- ══════════ HUD ══════════ -->
+<div id="hud" hidden>
+  <div class="hudtop">
+    <div class="panel brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34L24 6l18 28H30l-6-9-6 9z"/><path d="M4 40h40"/></svg>
+      <div>
+        <b>NIGHTFALL RUN</b>
+        <span id="sectorname">DOCKYARD SPUR</span>
+      </div>
+    </div>
+
+    <div class="panel timepanel" id="timepanel">
+      <span class="lab">SIGNAL WINDOW</span>
+      <strong id="timeval">22.0</strong>
+      <div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="hudbtns">
+      <button class="icobtn" id="btnAudio" title="Sound on/off" aria-label="Toggle sound">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="wave1" d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4"/><path id="wave2" d="M19.2 6.2a8 8 0 0 1 0 11.6"/></svg>
+        <span id="audioState">SOUND</span>
+      </button>
+      <button class="icobtn" id="btnPause" title="Pause (Esc)" aria-label="Pause">
+        <svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="hudleft">
+    <div class="panel gauge">
+      <div class="ghead"><span>VELOCITY</span><em id="speedval">0</em></div>
+      <div class="unit">KPH · GROUND REF</div>
+    </div>
+    <div class="panel bars">
+      <div class="barrow"><span>HULL</span><b id="hullval">100%</b></div>
+      <div class="bar hull"><i id="hullbar"></i></div>
+      <div class="barrow"><span>BOOST</span><b id="boostval">100%</b></div>
+      <div class="bar boost"><i id="boostbar"></i></div>
+    </div>
+  </div>
+
+  <div class="hudright">
+    <div class="panel score">
+      <span class="lab">SCORE</span><strong id="scoreval">0</strong>
+      <div class="subline">BEST <b id="bestval">0</b></div>
+    </div>
+    <div class="panel combo" id="combopanel">
+      <span class="lab">CHAIN</span><strong id="comboval">×1</strong>
+    </div>
+    <div class="panel mini">
+      <div><span>GATES</span><b id="gateval">0 / 96</b></div>
+      <div><span>RANGE</span><b id="distval">0 m</b></div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="reticle"><i></i><i></i></div>
+  <div id="hint"><kbd>W A S D</kbd> steer &nbsp;·&nbsp; <kbd>MOUSE</kbd> aim &nbsp;·&nbsp; <kbd>SHIFT</kbd> boost &nbsp;·&nbsp; <kbd>ESC</kbd> pause</div>
+  <button id="btnBoost" aria-label="Boost">BOOST</button>
+</div>
+
+<div id="banner"><b id="bannertitle">SECTOR 2</b><s id="bannersub">REFINERY ROW</s></div>
+
+<!-- ══════════ MENU ══════════ -->
+<div class="scrim" id="menu" hidden>
+  <div class="card wide">
+    <div class="cardglow"></div>
+    <div class="kicker">TC INDUSTRIES · PROTOTYPE FLIGHT TRIALS · CRAFT TC‑09</div>
+    <h1>NIGHTFALL<span>RUN</span></h1>
+    <p class="lede">The canyon curfew lifts at midnight. Thread the lit gates before your signal window closes — every gate buys seconds, every clean pass builds the chain. Miss one and the clock starts eating you alive.</p>
+    <div class="specs">
+      <div><span>OBJECTIVE</span><b>Clear 8 sectors · 96 gates</b></div>
+      <div><span>FAILURE</span><b>Signal lost or hull breach</b></div>
+      <div><span>BOOST</span><b>Burns cells, doubles payout</b></div>
+    </div>
+    <div class="difflab">FLIGHT PROFILE</div>
+    <div class="diffs">
+      <button class="diff" data-diff="cadet"><b>CADET</b><span>Wide gates · generous clock</span></button>
+      <button class="diff sel" data-diff="pilot"><b>PILOT</b><span>Standard trial conditions</span></button>
+      <button class="diff" data-diff="ace"><b>ACE</b><span>Tight gates · heavy traffic</span></button>
+    </div>
+    <div class="actions">
+      <button class="play" id="btnStart">LAUNCH RUN</button>
+      <div class="bestbox"><span>PERSONAL BEST</span><b id="menuBest">0</b></div>
+    </div>
+    <div class="ctrls">
+      <span><kbd>W A S D</kbd> / <kbd>↑←↓→</kbd> steer</span>
+      <span><kbd>MOUSE</kbd> aim</span>
+      <span><kbd>SHIFT</kbd> / <kbd>RMB</kbd> boost</span>
+      <span><kbd>ESC</kbd> pause</span>
+      <span class="touchonly"><kbd>DRAG</kbd> steer · <kbd>BOOST</kbd> button</span>
+    </div>
+    <div class="orbitnote">Drag to orbit the craft · scroll to zoom</div>
+  </div>
+</div>
+
+<!-- ══════════ PAUSE ══════════ -->
+<div class="scrim" id="pause" hidden>
+  <div class="card">
+    <div class="cardglow"></div>
+    <div class="kicker">TRIAL SUSPENDED · TELEMETRY HELD</div>
+    <h2>HOLDING PATTERN</h2>
+    <div class="stats" id="pauseStats"></div>
+    <div class="actions">
+      <button class="play" id="btnResume">RESUME</button>
+      <button class="ghost" id="btnRestartP">RESTART</button>
+      <button class="ghost" id="btnMenuP">BRIEFING</button>
+    </div>
+    <div class="orbitnote">Drag to orbit · scroll to zoom</div>
+  </div>
+</div>
+
+<!-- ══════════ END ══════════ -->
+<div class="scrim" id="end" hidden>
+  <div class="card">
+    <div class="cardglow"></div>
+    <div class="kicker" id="endKicker">TRIAL TERMINATED</div>
+    <h2 id="endTitle">SIGNAL LOST</h2>
+    <p class="lede" id="endSub"></p>
+    <div class="stats" id="endStats"></div>
+    <div class="actions">
+      <button class="play" id="btnRetry">RUN AGAIN</button>
+      <button class="ghost" id="btnMenuE">BRIEFING</button>
+    </div>
+    <div class="orbitnote">Drag to orbit the wreck · scroll to zoom</div>
+  </div>
+</div>
+
+<script>
+/* Three.js loader — local project lib first, CDN fallbacks after. */
+(function () {
+  var bar = document.getElementById('loadbar'), msg = document.getElementById('loadmsg');
+  var pct = 8; function step(p, t) { pct = p; bar.style.width = p + '%'; if (t) msg.textContent = t; }
+  step(14, 'Locating Three.js runtime…');
+  var srcs = [
+    'lib/three.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+    'https://unpkg.com/three@0.128.0/build/three.min.js',
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
+  ];
+  var i = 0;
+  function fail(t) {
+    document.getElementById('load').hidden = true;
+    document.getElementById('fatal').hidden = false;
+    if (t) document.getElementById('fatalmsg').textContent = t;
+  }
+  function next() {
+    if (i >= srcs.length) { fail('Three.js could not be loaded from the local lib folder or any CDN. Check your connection and reload.'); return; }
+    var s = document.createElement('script');
+    s.src = srcs[i++]; s.async = false;
+    s.onload = function () {
+      if (!window.THREE) { next(); return; }
+      step(46, 'Compiling shaders…');
+      var g = document.createElement('script');
+      g.src = 'game.js'; g.async = false;
+      g.onerror = function () { fail('game.js failed to load. Make sure index.html, style.css and game.js sit in the same folder.'); };
+      document.body.appendChild(g);
+    };
+    s.onerror = next;
+    document.head.appendChild(s);
+  }
+  window.__nfLoad = { step: step, fail: fail };
+  next();
+})();
+</script>
+</body>
+</html>
